@@ -20,42 +20,50 @@ def menuUtama(pengguna):
     while True:
         print("\nWargiPantau 0.1")
         print(f"Login sebagai: {pengguna['nama_lengkap']} ({pengguna['peran']})")
-        print("1. Buat Laporan Baru")
-        print("2. Lacak Status Laporan Saya")
-        print("3. [ADMIN] Update Status Laporan")
-        print("4. [ADMIN] Verifikasi & Eskalasi Laporan")
-        print("5. Arsip dan Riwayat")
-        print("6. Logout")
         
-        pilihanMenu = input("Pilih menu (1-6): ")
-        
-        if pilihanMenu == '1':
-            if adalahPelapor:
+        if adalahPelapor:
+            print("1. Buat Laporan Baru")
+            print("2. Lacak Status Laporan Saya")
+            print("3. Arsip dan Riwayat")
+            print("4. Logout")
+            
+            pilihanMenu = input("Pilih menu (1-4): ")
+            
+            if pilihanMenu == "1":
                 buatLaporan(wargaAktif)
-            else:
-                print("\n[DITOLAK] Menu ini hanya untuk Pelapor (warga).")
-        elif pilihanMenu == '2':
-            if adalahPelapor:
+            elif pilihanMenu == "2":
                 lacakStatus(wargaAktif, dataLaporan)
+            elif pilihanMenu == "3":
+                menuArsip()
+            elif pilihanMenu == "4":
+                print("\nAnda telah logout.")
+                break
             else:
-                print("\n[DITOLAK] Menu ini hanya untuk Pelapor (warga).")
-        elif pilihanMenu == '3':
-            if not adalahPelapor:
-                adminAkses()
-            else:
-                print("\n[DITOLAK] Menu ini hanya untuk Admin/Pengelola dan Superadmin.")
-        elif pilihanMenu == '4':
-            if not adalahPelapor:
-                verifikasiEskalasi()
-            else:
-                print("\n[DITOLAK] Menu ini hanya untuk Admin/Pengelola dan Superadmin.")
-        elif pilihanMenu == '5':
-            menuArsip(pengguna)
-        elif pilihanMenu == '6':
-            print("\nAnda telah logout.")
-            break
+                print("\nPilihan tidak valid. Silakan coba lagi.")
+                
+                # menu buat admin/superadmin
         else:
-            print("\nPilihan tidak valid. Silakan coba lagi.")
+            print("1. Lacak Status Laporan")
+            print("2. Update Status Laporan")
+            print("3. Verifikasi dan Eskalasi Laporan")
+            print("4. Arsip dan Riwayat")
+            print("5. Logout")
+
+            pilihanMenu = input("Pilih menu (1-5): ").strip()
+
+            if pilihanMenu == "1":
+                lacakStatus(wargaAktif, dataLaporan)
+            elif pilihanMenu == "2":
+                adminAkses()
+            elif pilihanMenu == "3":
+                verifikasiEskalasi()
+            elif pilihanMenu == "4":
+                menuArsip()
+            elif pilihanMenu == "5":
+                print("\nAnda telah logout.")
+                break
+            else:
+                print("\nPilihan tidak valid. Silakan coba lagi.")
             
 def main():
     siapkanDataLogin()

@@ -1,11 +1,11 @@
-from buatLaporan import dataLaporan, statusOptions
-from riwayat import dataRiwayat
+from fitur.buatLaporan import dataLaporan, statusOptions
+from fitur.riwayat import dataRiwayat
 
 statusSelesai = statusOptions[-1] #status terakhir di daftar = selesai
 
 def tampilkanLaporan(daftar):
     if len(daftar) == 0:
-        print("Tidak ada data.")
+        print("\n=[Tidak ada data.]")
         return
     for item in daftar:
         print(item["id"], "|", item["judul"], "|", item["lokasi"], "|", item["status"])
@@ -34,7 +34,7 @@ def tampilkanRiwayat(idLaporan):
             print(r["tanggal"], "-", r["status"])
             ada= True
     if not ada:
-        print("Rowayat tidak ditemukan.")
+        print("\nRiwayat tidak ditemukan.")
 
 def menuArsip():
     while True:
@@ -43,15 +43,15 @@ def menuArsip():
         print("2. Cari laporan")
         print("3. Lihat riwayat status laporan")
         print("0. Kembali")
-        pilihan = input(int("Pilih menu:"))
+        pilihan = input("\nPilih menu:")
 
         if pilihan == "1":
             tampilkanLaporan(ambilArsip(dataLaporan))
         elif pilihan == "2":
-            kata = input("Cari berdasarkan judul, lokasi, atau deskripsi:")
+            kata = input("\nCari berdasarkan judul, lokasi, atau deskripsi:")
             tampilkanLaporan(cariLaporan(dataLaporan, kata))
         elif pilihan == "3":
-            nomor = input("ID laporan (misal WP-001):").uper()
+            nomor = input("ID laporan (misal WP-001):").upper()
             tampilkanRiwayat(nomor)
         elif pilihan == "0":
             break
