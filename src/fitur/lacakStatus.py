@@ -1,3 +1,5 @@
+from fitur.verifikasiEskalasi import ambilPengajuanLaporan, formatRupiah
+
 def lacakStatus(namaPelapor, dataLaporan, lihatSemua=False):
     # lihatSemua=True  -> dipakai admin/superadmin, tampil laporan semua pelapor
     # lihatSemua=False -> dipakai pelapor, hanya laporan miliknya sendiri
@@ -39,7 +41,15 @@ def lacakStatus(namaPelapor, dataLaporan, lihatSemua=False):
             print(f"Deskripsi  : {detail['deskripsi']}")
             print(f"Foto       : {detail['foto']}")
             print(f"STATUS     : [{detail['status']}]")
-            if 'anggaran' in detail:
-                print("Anggaran   : Rp " + f"{detail['anggaran']:,}".replace(",", ".") + f" ({detail['status_dana']})")
+
+            # riwayat pengajuan anggaran laporan ini (bisa lebih dari satu)
+            daftarPengajuan = ambilPengajuanLaporan(detail['id'])
+            if daftarPengajuan:
+                print("\nRIWAYAT PENGAJUAN ANGGARAN")
+                print(f"{'ID':<7} | {'Tanggal Pengajuan':<17} | {'Anggaran':<14} | {'Status':<22}")
+                for p in daftarPengajuan:
+                    print(f"{p['idPengajuan']:<7} | {p['tanggalPengajuan']:<17} | {formatRupiah(p['anggaran']):<14} | {p['status_dana']:<22}")
+                    if p['catatan_revisi']:
+                        print(f"          Catatan RW: {p['catatan_revisi']}")
         else:
             print("\n[ERROR] ID Laporan tidak ketemu")
