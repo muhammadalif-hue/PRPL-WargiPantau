@@ -1,3 +1,4 @@
+import datetime
 from fitur.buatLaporan import dataLaporan
 
 # batas anggaran: di atas batas ini RW bisa acc, minta revisi RAB, atau tolak
@@ -9,6 +10,31 @@ danaMenunggu = "Menunggu Persetujuan RW"
 danaDisetujui = "Disetujui RW"
 danaDitolak = "Ditolak RW"
 danaRevisi = "Perlu Revisi RAB"
+
+# data pengajuan anggaran (dipakai juga di persetujuanAnggaran.py dan lacakStatus.py)
+# 1 laporan boleh punya banyak pengajuan: kalau ditolak / diminta revisi RAB,
+# pengajuan ulang disimpan sebagai pengajuan BARU (yang lama tetap tercatat sebagai riwayat)
+dataPengajuan = []
+
+def buatPengajuan(idLaporan, anggaran, statusAwal):
+    pengajuan = {
+        "idPengajuan": f"PA-{len(dataPengajuan) + 1:03d}",
+        "idLaporan": idLaporan,
+        "anggaran": anggaran,
+        "status_dana": statusAwal,
+        "catatan_revisi": "",
+        "tanggalPengajuan": datetime.datetime.now().strftime("%Y-%m-%d %H:%M")  # kapan pengajuan dikirim
+    }
+    dataPengajuan.append(pengajuan)
+    return pengajuan
+
+def ambilPengajuanLaporan(idLaporan):
+    # semua pengajuan milik 1 laporan, urut dari yang paling lama
+    return [p for p in dataPengajuan if p["idLaporan"] == idLaporan]
+
+def pengajuanTerakhir(idLaporan):
+    daftar = ambilPengajuanLaporan(idLaporan)
+    return daftar[-1] if daftar else None
 
 def formatRupiah(angka):
     return "Rp " + f"{angka:,}".replace(",", ".")
@@ -22,10 +48,13 @@ def verifikasiEskalasi():
     
     for x in dataLaporan:
         baris = f"[{x['id']}] {x['judul']} | Status: {x['status']}"
-        if "anggaran" in x:
-            baris += f" | Anggaran: {formatRupiah(x['anggaran'])} ({x['status_dana']})"
-        if x.get('status_dana') == danaRevisi:
-            baris += f" | Catatan RW: {x['catatan_revisi']}"
+        p = pengajuanTerakhir(x['id'])  # tampilkan pengajuan paling baru
+        if p:
+            jumlah = len(ambilPengajuanLaporan(x['id']))
+            baris += f" | Anggaran: {formatRupiah(p['anggaran'])} ({p['status_dana']})"
+            baris += f" | Diajukan: {p['tanggalPengajuan']} (pengajuan ke-{jumlah})"
+            if p['status_dana'] == danaRevisi:
+                baris += f" | Catatan RW: {p['catatan_revisi']}"
         print(baris)
         
     idTarget = input("\nMasukkan ID Laporan yang ingin diajukan anggarannya: ").strip()
@@ -37,8 +66,9 @@ def verifikasiEskalasi():
     
     # masih menunggu / sudah disetujui = gak perlu diajukan lagi
     # (kalau ditolak atau diminta revisi RAB, boleh diajukan ulang)
-    if target.get('status_dana') in (danaMenunggu, danaDisetujui):
-        print(f"\n[INFO] Pengajuan laporan ini sudah ada: {formatRupiah(target['anggaran'])} ({target['status_dana']}).")
+    p = pengajuanTerakhir(target['id'])
+    if p and p['status_dana'] in (danaMenunggu, danaDisetujui):
+        print(f"\n[INFO] Pengajuan laporan ini sudah ada: {formatRupiah(p['anggaran'])} ({p['status_dana']}), diajukan pada {p['tanggalPengajuan']}.")
         return
     
     print(f"\nMemproses Laporan: [{target['id']}] {target['judul']}")
@@ -58,7 +88,6 @@ def verifikasiEskalasi():
     else:
         print(f"\n[INFO] Anggaran {formatRupiah(anggaran)} tidak melebihi {formatRupiah(batasDanaRw)}, RW bisa menyetujui atau menolak.")
     
-    target['anggaran'] = anggaran
-    target['status_dana'] = danaMenunggu
-    target.pop('catatan_revisi', None)  # catatan revisi lama dihapus kalau diajukan ulang
-    print(f"\n[SUKSES] Pengajuan anggaran laporan {target['id']} berhasil dikirim ke RW.")
+    # selalu bikin pengajuan baru (pengajuan lama tidak ditimpa), tanggal tercatat otomatis
+    baru = buatPengajuan(target['id'], anggaran, danaMenunggu)
+    print(f"\n[SUKSES] Pengajuan anggaran {baru['idPengajuan']} untuk laporan {target['id']} berhasil dikirim ke RW pada {baru['tanggalPengajuan']}.")
