@@ -14,7 +14,7 @@ def ambilArsip(daftar):
     hasil=[]
     for item in daftar:
         if item["status"] == statusSelesai:
-            hasil.apend(item)
+            hasil.append(item)
     return hasil
 
 def cariLaporan(daftar, kata):

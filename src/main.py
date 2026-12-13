@@ -7,6 +7,7 @@ from fitur.buatLaporan import buatLaporan, dataLaporan
 from fitur.lacakStatus import lacakStatus
 from fitur.adminAkses import adminAkses
 from fitur.verifikasiEskalasi import verifikasiEskalasi
+from fitur.persetujuanAnggaran import persetujuanAnggaran
 from fitur.arsip import menuArsip
 
 def menuUtama(pengguna):
@@ -14,13 +15,15 @@ def menuUtama(pengguna):
     # pakai nama_pengguna karena unik, jadi lacakStatus gak ketuker antar warga
     wargaAktif = pengguna["nama_pengguna"]
     
-    # pembagian hak akses: menu 1-2 buat Pelapor, menu 3-4 buat Admin/Pengelola dan Superadmin
+    # pembagian hak akses sesuai peran: Pelapor, Admin/Pengelola, dan Superadmin
     adalahPelapor = pengguna["peran"] == "Pelapor"
+    adalahSuperadmin = pengguna["peran"] == "Superadmin"
     
     while True:
         print("\nWargiPantau 0.1")
         print(f"Login sebagai: {pengguna['nama_lengkap']} ({pengguna['peran']})")
         
+        # menu buat pelapor
         if adalahPelapor:
             print("1. Buat Laporan Baru")
             print("2. Lacak Status Laporan Saya")
@@ -40,8 +43,29 @@ def menuUtama(pengguna):
                 break
             else:
                 print("\nPilihan tidak valid. Silakan coba lagi.")
-                
-                # menu buat admin/superadmin
+        
+        # menu buat superadmin (RW): gak bisa update/verifikasi, cuma persetujuan anggaran
+        elif adalahSuperadmin:
+            print("1. Lacak Status Laporan")
+            print("2. Persetujuan Anggaran")
+            print("3. Arsip dan Riwayat")
+            print("4. Logout")
+
+            pilihanMenu = input("Pilih menu (1-4): ").strip()
+
+            if pilihanMenu == "1":
+                lacakStatus(wargaAktif, dataLaporan)
+            elif pilihanMenu == "2":
+                persetujuanAnggaran()
+            elif pilihanMenu == "3":
+                menuArsip()
+            elif pilihanMenu == "4":
+                print("\nAnda telah logout.")
+                break
+            else:
+                print("\nPilihan tidak valid. Silakan coba lagi.")
+        
+        # menu buat admin/pengelola
         else:
             print("1. Lacak Status Laporan")
             print("2. Update Status Laporan")

@@ -5,7 +5,6 @@ dataLaporan = []
 dataDraf = []
 
 statusOptions = [
-    "Laporan Masuk Boskuh",
     "Diverifikasi",
     "Dalam Proses Perbaikan",
     "Selesai"
@@ -51,6 +50,4 @@ def buatLaporan(namaPelapor):
         }
         dataDraf.append(draf)
         print("\n[INFO] Pengiriman dibatalkan. Laporan telah disimpan sebagai DRAF.")
-    
-    
     
