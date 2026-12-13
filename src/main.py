@@ -35,6 +35,7 @@ def menuUtama(pengguna):
             if pilihanMenu == "1":
                 buatLaporan(wargaAktif)
             elif pilihanMenu == "2":
+                # pelapor cuma bisa lihat laporan miliknya sendiri
                 lacakStatus(wargaAktif, dataLaporan)
             elif pilihanMenu == "3":
                 menuArsip()
@@ -54,7 +55,8 @@ def menuUtama(pengguna):
             pilihanMenu = input("Pilih menu (1-4): ").strip()
 
             if pilihanMenu == "1":
-                lacakStatus(wargaAktif, dataLaporan)
+                # superadmin bisa lihat semua laporan dari seluruh pelapor
+                lacakStatus(wargaAktif, dataLaporan, lihatSemua=True)
             elif pilihanMenu == "2":
                 persetujuanAnggaran()
             elif pilihanMenu == "3":
@@ -76,7 +78,8 @@ def menuUtama(pengguna):
             pilihanMenu = input("Pilih menu (1-5): ").strip()
 
             if pilihanMenu == "1":
-                lacakStatus(wargaAktif, dataLaporan)
+                # admin bisa lihat semua laporan dari seluruh pelapor
+                lacakStatus(wargaAktif, dataLaporan, lihatSemua=True)
             elif pilihanMenu == "2":
                 adminAkses()
             elif pilihanMenu == "3":
