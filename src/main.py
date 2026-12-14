@@ -38,7 +38,7 @@ def menuUtama(pengguna):
                 # pelapor cuma bisa lihat laporan miliknya sendiri
                 lacakStatus(wargaAktif, dataLaporan)
             elif pilihanMenu == "3":
-                menuArsip()
+                menuArsip(wargaAktif)
             elif pilihanMenu == "4":
                 print("\nAnda telah logout.")
                 break
@@ -60,7 +60,7 @@ def menuUtama(pengguna):
             elif pilihanMenu == "2":
                 persetujuanAnggaran()
             elif pilihanMenu == "3":
-                menuArsip()
+                menuArsip(wargaAktif, lihatSemua=True)
             elif pilihanMenu == "4":
                 print("\nAnda telah logout.")
                 break
@@ -85,7 +85,7 @@ def menuUtama(pengguna):
             elif pilihanMenu == "3":
                 verifikasiEskalasi()
             elif pilihanMenu == "4":
-                menuArsip()
+                menuArsip(wargaAktif, lihatSemua=True)
             elif pilihanMenu == "5":
                 print("\nAnda telah logout.")
                 break
