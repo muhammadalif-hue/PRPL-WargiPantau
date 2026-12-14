@@ -1,7 +1,13 @@
 from fitur.buatLaporan import dataLaporan, statusOptions
-from fitur.riwayat import dataRiwayat
 
 statusSelesai = statusOptions[-1] #status terakhir di daftar = selesai
+
+def ambilLaporanSaya(namaPelapor, lihatSemua):
+    # lihatSemua=True -> admin/superadmin, semua laporan dari seluruh pelapor
+    # lihatSemua=False -> pelapor, hanya laporan miliknya sendiri
+    if lihatSemua:
+        return list(dataLaporan)
+    return [x for x in dataLaporan if x["pelapor"] == namaPelapor]
 
 def tampilkanLaporan(daftar):
     if len(daftar) == 0:
@@ -27,32 +33,40 @@ def cariLaporan(daftar, kata):
             hasil.append(item)
     return hasil
 
-def tampilkanRiwayat(idLaporan):
-    ada=False
-    for r in dataRiwayat:
-        if r["idLaporan"] == idLaporan:
-            print(r["tanggal"], "-", r["status"])
-            ada= True
-    if not ada:
-        print("\nRiwayat tidak ditemukan.")
+def tampilkanRiwayat(daftar, lihatSemua):
+    if len(daftar) == 0:
+        print("\nBelum ada laporan yang pernah dibuat.")
+        return
 
-def menuArsip():
+    if lihatSemua:
+        print(f"\n{'ID':<8} | {'Pelapor':<12} | {'Judul Laporan':<20} | {'Lokasi':<18} | {'Tanggal':<16} | {'Status':<22}")
+        for item in daftar:
+            print(f"{item['id']:<8} | {item['pelapor']:<12} | {item['judul']:<20} | {item['lokasi']:<18} | {item['tanggal']:<16} | {item['status']:<22}")
+    else:
+        print(f"\n{'ID':<8} | {'Judul Laporan':<20} | {'Lokasi':<18} | {'Tanggal':<16} | {'Status':<22}")
+        for item in daftar:
+            print(f"{item['id']:<8} | {item['judul']:<20} | {item['lokasi']:<18} | {item['tanggal']:<16} | {item['status']:<22}")
+    print(f"\nTotal: {len(daftar)} laporan")
+
+def menuArsip(namaPelapor, lihatSemua=False):
     while True:
+        # daftar laporan diambil ulang tiap loop supaya selalu yang terbaru
+        daftarSaya = ambilLaporanSaya(namaPelapor, lihatSemua)
+
         print("\n=== ARSIP DAN RIWAYAT ===")
         print("1. Lihat arsip (laporan selesai)")
         print("2. Cari laporan")
-        print("3. Lihat riwayat status laporan")
+        print("3. Riwayat semua laporan" if lihatSemua else "3. Riwayat laporan saya")
         print("0. Kembali")
         pilihan = input("\nPilih menu:")
 
         if pilihan == "1":
-            tampilkanLaporan(ambilArsip(dataLaporan))
+            tampilkanLaporan(ambilArsip(daftarSaya))
         elif pilihan == "2":
             kata = input("\nCari berdasarkan judul, lokasi, atau deskripsi:")
-            tampilkanLaporan(cariLaporan(dataLaporan, kata))
+            tampilkanLaporan(cariLaporan(daftarSaya, kata))
         elif pilihan == "3":
-            nomor = input("ID laporan (misal WP-001):").upper()
-            tampilkanRiwayat(nomor)
+            tampilkanRiwayat(daftarSaya, lihatSemua)
         elif pilihan == "0":
             break
         else:
