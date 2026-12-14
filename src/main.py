@@ -9,6 +9,7 @@ from fitur.adminAkses import adminAkses
 from fitur.verifikasiEskalasi import verifikasiEskalasi
 from fitur.persetujuanAnggaran import persetujuanAnggaran
 from fitur.arsip import menuArsip
+from fitur.tambahPengguna import tambahPengguna, kelolaStatusAkun
 
 def menuUtama(pengguna):
     # wargaAktif sekarang diambil dari hasil login (bukan "asep" lagi)
@@ -50,9 +51,16 @@ def menuUtama(pengguna):
             print("1. Lacak Status Laporan")
             print("2. Persetujuan Anggaran")
             print("3. Arsip dan Riwayat")
-            print("4. Logout")
+            if adalahSuperadmin:
+                print("4. Tambah Pengguna (Data KK)")
+                print("5. Kelola Status Akun")
+                print("6. Logout")
+                batas = "6"
+            else:
+                print("5. Logout")
+                batas = "5"
 
-            pilihanMenu = input("Pilih menu (1-4): ").strip()
+            pilihanMenu = input("Pilih menu (1-{batas}): ").strip()
 
             if pilihanMenu == "1":
                 # superadmin bisa lihat semua laporan dari seluruh pelapor
@@ -61,7 +69,11 @@ def menuUtama(pengguna):
                 persetujuanAnggaran()
             elif pilihanMenu == "3":
                 menuArsip()
-            elif pilihanMenu == "4":
+            elif adalahSuperadmin and pilihanMenu == "4":
+                tambahPengguna()
+            elif adalahSuperadmin and pilihanMenu == "5":
+                kelolaStatusAkun()
+            elif pilihanMenu == batas:
                 print("\nAnda telah logout.")
                 break
             else:
